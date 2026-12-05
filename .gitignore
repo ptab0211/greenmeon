@@ -1,0 +1,12 @@
+.venv/
+data/raw/
+target/
+logs/
+dbt_packages/
+*.duckdb
+*.duckdb.wal
+__pycache__/
+.pytest_cache/
+.user.yml
+profiles.yml
+.claude/

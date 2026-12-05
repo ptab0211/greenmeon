@@ -1,0 +1,11 @@
+greenmelon:
+  target: databricks
+  outputs:
+    databricks:
+      type: databricks
+      host: your-workspace.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/your_warehouse_id
+      catalog: greenmelon
+      schema: analytics
+      auth_type: oauth
+      threads: 4

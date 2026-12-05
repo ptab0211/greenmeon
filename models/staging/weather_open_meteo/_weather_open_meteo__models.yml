@@ -1,0 +1,24 @@
+models:
+  - name: stg_weather_open_meteo__daily
+    description: One row per location and day, from the newest fetch that holds that day.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_name, weather_date]
+    columns:
+      - name: location_name
+        description: The file name of the location, for example novi_sad.
+        data_tests:
+          - not_null
+      - name: weather_date
+        description: The local calendar day (Europe/Belgrade).
+        data_tests:
+          - not_null
+      - name: tmax_c
+        description: Highest air temperature of the day at 2 m, in degrees C.
+      - name: tmin_c
+        description: Lowest air temperature of the day at 2 m, in degrees C.
+      - name: rain_mm
+        description: Total precipitation of the day in mm. Gridded rain misses local summer storms.
+      - name: fetch_date
+        description: The day on which the ingest script downloaded this value.

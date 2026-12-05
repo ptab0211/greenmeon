@@ -1,0 +1,38 @@
+models:
+  - name: int_maize__daily_warmth
+    description: >
+      One row per location and day from the assumed sowing date. Growing degree days (GDD)
+      measure the warmth that maize collects. The crop reaches each growth stage at a fixed
+      GDD sum, not on a fixed calendar date.
+    columns:
+      - name: gdd
+        description: Warmth of the day above 10 degrees C, with both temperatures clipped to 10..30.
+      - name: gdd_since_sowing
+        description: Running GDD sum from the sowing date of that year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_name, weather_date]
+
+unit_tests:
+  - name: gdd_clips_temperatures_and_sums_from_sowing
+    description: >
+      (12, 28) gives (12 + 28) / 2 - 10 = 10. (5, 15) gives (10 + 15) / 2 - 10 = 2.5.
+      (20, 36) gives (20 + 30) / 2 - 10 = 15. (2, 8) gives 0. (31, 36) gives (30 + 30) / 2 - 10 = 20. The day before sowing has no row.
+    model: int_maize__daily_warmth
+    given:
+      - input: ref('stg_weather_open_meteo__daily')
+        rows:
+          - {location_name: a, weather_date: 2020-04-19, tmin_c: 12, tmax_c: 28}
+          - {location_name: a, weather_date: 2020-04-20, tmin_c: 12, tmax_c: 28}
+          - {location_name: a, weather_date: 2020-04-21, tmin_c: 5, tmax_c: 15}
+          - {location_name: a, weather_date: 2020-04-22, tmin_c: 20, tmax_c: 36}
+          - {location_name: a, weather_date: 2020-04-23, tmin_c: 2, tmax_c: 8}
+          - {location_name: a, weather_date: 2020-04-24, tmin_c: 31, tmax_c: 36}
+    expect:
+      rows:
+        - {location_name: a, harvest_year: 2020, weather_date: 2020-04-20, gdd: 10, gdd_since_sowing: 10}
+        - {location_name: a, harvest_year: 2020, weather_date: 2020-04-21, gdd: 2.5, gdd_since_sowing: 12.5}
+        - {location_name: a, harvest_year: 2020, weather_date: 2020-04-22, gdd: 15, gdd_since_sowing: 27.5}
+        - {location_name: a, harvest_year: 2020, weather_date: 2020-04-23, gdd: 0, gdd_since_sowing: 27.5}
+        - {location_name: a, harvest_year: 2020, weather_date: 2020-04-24, gdd: 20, gdd_since_sowing: 47.5}

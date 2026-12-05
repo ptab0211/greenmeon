@@ -1,0 +1,14 @@
+name: greenmelon
+version: "0.1.0"
+profile: greenmelon
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  greenmelon:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

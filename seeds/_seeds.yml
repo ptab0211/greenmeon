@@ -1,0 +1,16 @@
+seeds:
+  - name: aflatoxin_trader_series
+    description: >
+      Maize samples from traders in Serbia, tested for aflatoxin at the University of Novi Sad.
+      Typed by hand from https://reference-global.com/2/v2/download/article/10.2478/contagri-2024-0025.pdf
+      as reported in the session research. The values are not checked against the paper.
+      The number of samples followed suspicion, so this is not a random survey.
+    columns:
+      - name: harvest_year
+        data_tests:
+          - unique
+          - not_null
+      - name: samples
+        description: Number of maize samples tested in the year.
+      - name: samples_above_30_ug_kg
+        description: Samples above 30 µg/kg, the Serbian limit for maize as feed in the 2014 rulebook.

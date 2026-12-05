@@ -1,0 +1,55 @@
+models:
+  - name: fct_maize_seasons
+    description: >
+      One row per location and harvest year. It holds the estimated silking date (maize
+      flowering) and the heat and rain in the 60 days after it. Hot, dry weather in this
+      window favours the mould that makes aflatoxin. The aflatoxin columns are national
+      and are the same for every location.
+    columns:
+      - name: harvest_year
+        data_tests:
+          - not_null
+      - name: silking_date
+        description: First day on which the GDD sum from sowing reaches 780.
+      - name: hot_days
+        description: Days with a highest temperature of 32 degrees C or more in the window.
+      - name: rain_mm
+        description: Total rain in the window.
+      - name: aflatoxin_share_above_30
+        description: >
+          Share of maize samples above 30 µg/kg aflatoxin in the trader series. Null when
+          the series has no samples for the year. The samples followed suspicion, so the
+          share is not a random survey.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_name, harvest_year]
+
+unit_tests:
+  - name: season_counts_stress_in_the_60_days_from_silking
+    description: >
+      The GDD sum reaches 780 on 10 July, so that day is silking. The window is 10 July to
+      7 September. 9 July and 8 September are outside. Hot days: 10 July (32.0, equal to the
+      limit), 12 July (35) and 7 September (33). 11 July (31.9) is just below. Rain: 1.5 + 2.0.
+      Aflatoxin share: 5 of 10 samples.
+    model: fct_maize_seasons
+    given:
+      - input: ref('int_maize__daily_warmth')
+        rows:
+          - {location_name: a, harvest_year: 2020, weather_date: 2020-07-09, gdd_since_sowing: 779.9}
+          - {location_name: a, harvest_year: 2020, weather_date: 2020-07-10, gdd_since_sowing: 780}
+          - {location_name: a, harvest_year: 2020, weather_date: 2020-07-11, gdd_since_sowing: 795}
+      - input: ref('stg_weather_open_meteo__daily')
+        rows:
+          - {location_name: a, weather_date: 2020-07-09, tmax_c: 40, rain_mm: 50}
+          - {location_name: a, weather_date: 2020-07-10, tmax_c: 32.0, rain_mm: 1.5}
+          - {location_name: a, weather_date: 2020-07-11, tmax_c: 31.9, rain_mm: 0}
+          - {location_name: a, weather_date: 2020-07-12, tmax_c: 35, rain_mm: 2.0}
+          - {location_name: a, weather_date: 2020-09-07, tmax_c: 33, rain_mm: 0}
+          - {location_name: a, weather_date: 2020-09-08, tmax_c: 40, rain_mm: 50}
+      - input: ref('aflatoxin_trader_series')
+        rows:
+          - {harvest_year: 2020, samples: 10, samples_above_30_ug_kg: 5}
+    expect:
+      rows:
+        - {location_name: a, harvest_year: 2020, silking_date: 2020-07-10, hot_days: 3, rain_mm: 3.5, aflatoxin_samples: 10, aflatoxin_share_above_30: 0.5}
