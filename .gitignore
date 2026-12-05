@@ -10,3 +10,6 @@ __pycache__/
 .user.yml
 profiles.yml
 .claude/
+dist/
+build/
+*.egg-info/
